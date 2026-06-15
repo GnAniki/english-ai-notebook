@@ -19,41 +19,42 @@ def cargar_vocabulario():
     except:
         return []
 
-def guardar_palabra(palabra, significado, ejemplo):
-    """Añade una nueva palabra al archivo JSON sin borrar las anteriores"""
+def guardar_palabra(palabra, significado, ejemplo, pronunciacion):
+    """Añade una nueva palabra al archivo JSON incluyendo la pronunciación figurada"""
     # 1. Traemos las palabras que ya existían
     lista_vocab = cargar_vocabulario()
     
-    # 2. Creamos la nueva ficha en formato de diccionario (Estructura de datos)
+    # 2. Creamos la nueva ficha con el campo extra
     nueva_ficha = {
         "word": palabra.strip(),
         "translation": significado.strip(),
+        "pronunciation": pronunciacion.strip(),  # 🌟 NUEVO CAMPO
         "example": ejemplo.strip()
     }
     
     # 3. La metemos en la lista
     lista_vocab.append(nueva_ficha)
     
-    # 4. Aseguramos que la carpeta 'data' exista antes de guardar
+    # 4. Aseguramos que la carpeta existe
     os.makedirs("data", exist_ok=True)
     
-    # 5. Reescribimos el archivo JSON con la lista actualizada
+    # 5. Guardamos en el JSON
     with open(RUTA_VOCAB, "w", encoding="utf-8") as archivo:
         json.dump(lista_vocab, archivo, indent=4, ensure_ascii=False)
 
-def actualizar_palabra(palabra_objetivo, nuevo_significado, nuevo_ejemplo):
-    """Busca una palabra existente en el JSON y actualiza sus datos"""
+
+def actualizar_palabra(palabra_objetivo, nuevo_significado, nuevo_ejemplo, nueva_pronunciacion):
+    """Busca una palabra existente en el JSON y actualiza sus datos, incluida la pronunciación"""
     lista_vocab = cargar_vocabulario()
     
-    # Recorremos la lista buscando la palabra que queremos corregir
     for ficha in lista_vocab:
         if ficha["word"] == palabra_objetivo:
-            # Reemplazamos los datos viejos por los nuevos corregidos
+            # Reemplazamos los datos viejos por los corregidos
             ficha["translation"] = nuevo_significado.strip()
             ficha["example"] = nuevo_ejemplo.strip()
-            break # Rompemos el ciclo porque ya la encontramos
+            ficha["pronunciation"] = nueva_pronunciacion.strip()  # 🌟 NUEVA CORRECCIÓN
+            break
             
-    # Guardamos el archivo JSON actualizado
     with open(RUTA_VOCAB, "w", encoding="utf-8") as archivo:
         json.dump(lista_vocab, archivo, indent=4, ensure_ascii=False)
 

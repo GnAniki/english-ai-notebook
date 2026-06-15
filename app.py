@@ -375,59 +375,62 @@ elif seccion == "📖 Mi Vocabulario":
     # --- FORMULARIO PARA AGREGAR PALABRAS ---
     st.subheader("➕ Agregar nueva palabra")
     
-    # Creacion de tres columnas para que los campos queden ordenados de lado a lado
-    c1, c2, c3 = st.columns(3)
+# Creación de CUATRO columnas para que queden ordenadas de lado a lado
+    # 🌟 CAMBIADO A 4 COLUMNAS:
+    c1, c2, c3, c4 = st.columns(4)
     with c1:
         nueva_palabra = st.text_input("Palabra en Inglés (Word):", key="new_word")
     with c2:
-        nuevo_significado = st.text_input("Significado en Español:", key="new_trans")
+        nueva_pronunciacion = st.text_input("Pronunciación (Ej: /biútiful/):", key="new_pron") # 🌟 NUEVA CAJA
     with c3:
-        nuevo_ejemplo = st.text_input("Ejemplo de uso (Opcional):", key="new_ex")
+        nueva_significado = st.text_input("Significado en Español:", key="new_trans")
+    with c4:
+        nueva_ejemplo = st.text_input("Ejemplo de uso (Opcional):", key="new_ex")
         
     if st.button("Guardar en mi cuaderno 💾"):
-        if nueva_palabra and nuevo_significado:
-            # Llamamos a nuestra función lógica para meter los datos al JSON
-            guardar_palabra(nueva_palabra, nuevo_significado, nuevo_ejemplo)
+        if nueva_palabra and nueva_significado:
+            # 🌟 Le pasamos los 4 argumentos a tu función lógica modificada
+            guardar_palabra(nueva_palabra, nueva_significado, nueva_ejemplo, nueva_pronunciacion)
             st.success(f"¡'{nueva_palabra}' guardada con éxito!")
-            # Recargamos la página para que se vea reflejado en la tabla
             st.rerun()
         else:
             st.error("Por favor, llena al menos los campos de Palabra y Significado.")
-            
+
     st.divider()
     
     # --- TABLA DE VISUALIZACIÓN ---
     st.subheader("📚 Mis Palabras Guardadas")
     
     if datos_guardados:
-        # Si tienes palabras, Streamlit las dibuja automáticamente en una tabla
+        # Streamlit dibujará automáticamente la tabla incluyendo la columna "pronunciation"
         st.dataframe(datos_guardados, use_container_width=True)
+        
         # --- PANEL DE EDICIÓN Y CORRECCIÓN ---
-        st.write("") # Espacio en blanco
+        st.write("")
         with st.expander("✏️ ¿Te equivocaste en alguna palabra? Corrígela aquí"):
-            # Creamos una lista solo con los nombres de las palabras para el menú desplegable
             nombres_palabras = [ficha["word"] for ficha in datos_guardados]
-            
             palabra_a_editar = st.selectbox("Selecciona la palabra que quieres arreglar:", nombres_palabras)
             
             if palabra_a_editar:
-                # Buscamos los datos actuales de la palabra seleccionada para precargarlos en las cajas
                 ficha_seleccionada = next(f for f in datos_guardados if f["word"] == palabra_a_editar)
                 
-                # Columnas para los campos de corrección
-                ce1, ce2 = st.columns(2)
+                # 🌟 COLUMNAS DE CORRECCIÓN (Cambiado a 3 columnas para incluir la pronunciación)
+                ce1, ce2, ce3 = st.columns(3)
                 with ce1:
-                    significado_corregido = st.text_input("Corregir Significado:", value=ficha_seleccionada["translation"])
+                    pron_corregida = st.text_input("Corregir Pronunciación:", value=ficha_seleccionada.get("pronunciation", ""))
                 with ce2:
+                    significado_corregido = st.text_input("Corregir Significado:", value=ficha_seleccionada["translation"])
+                with ce3:
                     ejemplo_corregido = st.text_input("Corregir Ejemplo:", value=ficha_seleccionada["example"])
                 
-                # Botón para confirmar los cambios
                 if st.button("Aplicar corrección ✔️", key="btn_update"):
-                    actualizar_palabra(palabra_a_editar, significado_corregido, ejemplo_corregido)
-                    st.success(f"¡'{palabra_a_editar}' corregida correctamente en tu cuaderno!")
-                    st.rerun() # Recargamos para actualizar la tabla y el juego
+                    # Mandamos los 4 parámetros actualizados
+                    actualizar_palabra(palabra_a_editar, significado_corregido, ejemplo_corregido, pron_corregida)
+                    st.success(f"¡'{palabra_a_editar}' corregida correctamente!")
+                    st.rerun()
     else:
         st.info("Tu diccionario está vacío. ¡Empieza a agregar tus primeras palabras arriba!")
+        
 
 # fin vocabulario
     
