@@ -1,0 +1,9 @@
+# Ignorar las imágenes locales que subí para mis pruebas
+images/
+**/*.png
+**/*.jpg
+**/*.jpeg
+
+# Ignorar la base de datos de mis apuntes personales y ejemplos
+data/
+*.json
